@@ -1,0 +1,17 @@
+<a href="{{ product.get_absolute_url }}" class="group bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden border border-gray-100">
+    <div class="aspect-square overflow-hidden bg-gray-100">
+        {% if product.main_image %}
+            <img src="{{ product.main_image.url }}" 
+                 alt="{{ product.name }}" 
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                 loading="lazy">
+        {% else %}
+            <div class="w-full h-full flex items-center justify-center text-gray-400">No Image</div>
+        {% endif %}
+    </div>
+    <div class="p-4">
+        <h3 class="font-semibold text-gray-800 group-hover:text-emerald-700 line-clamp-2">{{ product.name }}</h3>
+        <p class="text-emerald-700 font-bold mt-1">Rs {{ product.price }}</p>
+        <p class="text-xs text-gray-500 mt-1">{{ product.category.name }}</p>
+    </div>
+</a>

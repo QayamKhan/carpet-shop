@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ SHOP_NAME }} - {{ SHOP_TAGLINE }}{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-16 md:py-24 text-center">
+        <h1 class="text-3xl md:text-5xl font-bold mb-4">Welcome to {{ SHOP_NAME }}</h1>
+        <p class="text-lg md:text-xl text-emerald-100 mb-8">{{ SHOP_TAGLINE }}</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="tel:{{ SHOP_PHONE }}" class="bg-white text-emerald-800 font-bold px-8 py-3 rounded-lg hover:bg-emerald-50 transition">
+                📞 Call Us Now
+            </a>
+            <a href="{% url 'products:product_list' %}" class="border-2 border-white text-white font-bold px-8 py-3 rounded-lg hover:bg-white hover:text-emerald-800 transition">
+                Browse Categories
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Bar -->
+<div class="bg-white border-b">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+        <div class="flex flex-wrap justify-center gap-6 md:gap-12 text-sm md:text-base">
+            <a href="tel:{{ SHOP_PHONE }}" class="flex items-center gap-2 hover:text-emerald-700">
+                <span class="text-xl">📞</span> {{ SHOP_PHONE }}
+            </a>
+            <a href="mailto:{{ SHOP_EMAIL }}" class="flex items-center gap-2 hover:text-emerald-700">
+                <span class="text-xl">📧</span> {{ SHOP_EMAIL }}
+            </a>
+            <span class="flex items-center gap-2">
+                <span class="text-xl">📍</span> {{ SHOP_ADDRESS }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Only -->
+<section class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-bold text-center mb-8">Our Categories</h2>
+    
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+        {% for category in categories %}
+        <a href="{% url 'products:product_list' %}?category={{ category.slug }}" 
+           class="group bg-white rounded-xl shadow-sm hover:shadow-lg transition overflow-hidden border border-gray-100 text-center">
+            <div class="aspect-square overflow-hidden bg-gray-100">
+                {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-4xl bg-emerald-50">🏠</div>
+                {% endif %}
+            </div>
+            <div class="p-3">
+                <h3 class="font-semibold text-gray-800">{{ category.name }}</h3>
+                <p class="text-xs text-emerald-600 mt-1">View All →</p>
+            </div>
+        </a>
+        {% empty %}
+        <p class="col-span-full text-center text-gray-500">No categories yet. Add them from Admin.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Call to Action -->
+<div class="bg-emerald-800 text-white py-10">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <h2 class="text-2xl font-bold mb-2">Need Help Choosing?</h2>
+        <p class="mb-4 text-emerald-100">Call us now and we will help you find the perfect carpet</p>
+        <a href="tel:{{ SHOP_PHONE }}" class="inline-block bg-white text-emerald-800 font-bold px-8 py-3 rounded-lg hover:bg-emerald-50 transition">
+            📞 Call: {{ SHOP_PHONE }}
+        </a>
+    </div>
+</div>
+
+{% endblock %}
