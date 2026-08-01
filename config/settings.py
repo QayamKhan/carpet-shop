@@ -1,23 +1,20 @@
-from pathlib import Path
 import os
-from dotenv import load_dotenv
 import dj_database_url
+from pathlib import Path
+from dotenv import load_dotenv
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-me-in-production')
-DEBUG = os.getenv('DEBUG', 'False') == 'True'
+# Security
+SECRET_KEY = os.environ.get('SECRET_KEY', 'm2awt^(+u7rc^trh#0wun_gzemscp#dqzxj7a*vs9nkto_l@lp')
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# Allow all hosts when DEBUG is False
+ALLOWED_HOSTS = ['*']  # Or specify your domain
 
-# Railway domain support
-if os.getenv('RAILWAY_PUBLIC_DOMAIN'):
-    ALLOWED_HOSTS.append(os.getenv('RAILWAY_PUBLIC_DOMAIN'))
-if os.getenv('RAILWAY_STATIC_URL'):
-    ALLOWED_HOSTS.append(os.getenv('RAILWAY_STATIC_URL').replace('https://', '').replace('http://', ''))
-
+# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -31,7 +28,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Important for static files
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # IMPORTANT: Add this
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -49,10 +46,11 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'apps.products.context_processors.shop_info',
+                'apps.products.context_processors.shop_settings',
             ],
         },
     },
@@ -60,30 +58,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database - works with SQLite locally and PostgreSQL on Railway
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
-        conn_max_age=600,
-        conn_health_checks=True,
-    )
-}
-
-AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
-]
-
-LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'Asia/Karachi'
-USE_I18N = True
-USE_TZ = True
+# Database - Auto switch between SQLite (local) and PostgreSQL (Railway)
+if os.environ.get('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.config(default=os.environ.get('DATABASE_URL'))
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Static files
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
@@ -91,16 +81,13 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Default primary key
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = '/admin/'
-LOGOUT_REDIRECT_URL = '/'
-
-# Shop Info
-SHOP_NAME = os.getenv('SHOP_NAME', 'Carpet Shop')
-SHOP_PHONE = os.getenv('SHOP_PHONE', '0316-0056741')
-SHOP_WHATSAPP = os.getenv('SHOP_WHATSAPP', '923160056741')
-SHOP_EMAIL = os.getenv('SHOP_EMAIL', 'qayamkham536@gmail.com')
-SHOP_ADDRESS = os.getenv('SHOP_ADDRESS', 'car chowk near bahria town,rawalpindi, Pakistan')
-SHOP_TAGLINE = os.getenv('SHOP_TAGLINE', 'Quality Carpets, Curtains, Majlis & More')
+# Shop Settings
+SHOP_NAME = os.environ.get('SHOP_NAME', 'Madina carpet')
+SHOP_PHONE = os.environ.get('SHOP_PHONE', '0316-0056741')
+SHOP_WHATSAPP = os.environ.get('SHOP_WHATSAPP', '923160056741')
+SHOP_EMAIL = os.environ.get('SHOP_EMAIL', 'qayamkham536@gmail.com')
+SHOP_ADDRESS = os.environ.get('SHOP_ADDRESS', 'car chowk near safari hospital bahria town Rawalpindi, Pakistan')
+SHOP_TAGLINE = os.environ.get('SHOP_TAGLINE', ' carpets, curtains, furniture, bed, artificial grass and arabic majlis')
